@@ -112,6 +112,22 @@
         // performance, uncomment the following line:
         // config.devicePixelRatio = 1;
 
+        // Phones: the first touch puts the game in full screen (no address bar) and turns it sideways,
+        // so it uses the whole screen instead of a thin strip under the browser bar.
+        function goFullscreen() {
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (!document.fullscreenElement && !document.webkitFullscreenElement && req) {
+            try {
+              var pr = req.call(el, { navigationUI: "hide" });
+              if (pr && pr.then) pr.then(function () {
+                if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function () {});
+              }).catch(function () {});
+            } catch (e) {}
+          }
+        }
+        document.addEventListener("touchend", goFullscreen, { passive: true });
+
 
       } else {
         // Desktop style: Render the game canvas container in a window that can be maximized to fullscreen:
